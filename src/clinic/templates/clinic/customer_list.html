@@ -1,0 +1,73 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Customers — Pet Care{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2><i class="bi bi-people-fill me-2"></i>Customers</h2>
+  <a href="{% url 'customer_create' %}" class="btn btn-success">
+    <i class="bi bi-plus-lg me-1"></i>New Customer
+  </a>
+</div>
+
+<!-- Search / sort bar -->
+<form class="row g-2 mb-3" method="get">
+  <div class="col-sm-6">
+    <input type="text" name="q" value="{{ q }}" class="form-control"
+           placeholder="Search by name or email…" />
+  </div>
+  <div class="col-sm-3">
+    <select name="order" class="form-select">
+      <option value="full_name"   {% if order == 'full_name'   %}selected{% endif %}>Name A→Z</option>
+      <option value="-full_name"  {% if order == '-full_name'  %}selected{% endif %}>Name Z→A</option>
+      <option value="email"       {% if order == 'email'       %}selected{% endif %}>Email A→Z</option>
+      <option value="created_at"  {% if order == 'created_at'  %}selected{% endif %}>Oldest first</option>
+      <option value="-created_at" {% if order == '-created_at' %}selected{% endif %}>Newest first</option>
+    </select>
+  </div>
+  <div class="col-sm-3">
+    <button class="btn btn-outline-secondary w-100" type="submit">
+      <i class="bi bi-funnel"></i> Filter
+    </button>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Full Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Since</th>
+          <th class="text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td>{{ c.id }}</td>
+          <td>{{ c.full_name }}</td>
+          <td>{{ c.email }}</td>
+          <td>{{ c.phone|default:"—" }}</td>
+          <td>{{ c.created_at|date:"d/m/Y" }}</td>
+          <td class="text-center">
+            <a href="{% url 'customer_update' c.pk %}" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <a href="{% url 'customer_delete' c.pk %}" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash"></i>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-3">No customers found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% include 'clinic/_pagination.html' %}
+{% endblock %}

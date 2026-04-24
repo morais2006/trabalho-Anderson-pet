@@ -1,0 +1,64 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Services — Pet Care{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2><i class="bi bi-scissors me-2"></i>Services</h2>
+  <a href="{% url 'service_create' %}" class="btn btn-success">
+    <i class="bi bi-plus-lg me-1"></i>New Service
+  </a>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-sm-5">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search service…" />
+  </div>
+  <div class="col-sm-4">
+    <select name="order" class="form-select">
+      <option value="service_name"    {% if order == 'service_name'    %}selected{% endif %}>Name A→Z</option>
+      <option value="-service_name"   {% if order == '-service_name'   %}selected{% endif %}>Name Z→A</option>
+      <option value="price"           {% if order == 'price'           %}selected{% endif %}>Price ↑</option>
+      <option value="-price"          {% if order == '-price'          %}selected{% endif %}>Price ↓</option>
+      <option value="duration_minutes"{% if order == 'duration_minutes'%}selected{% endif %}>Duration ↑</option>
+    </select>
+  </div>
+  <div class="col-sm-3">
+    <button class="btn btn-outline-secondary w-100" type="submit"><i class="bi bi-funnel"></i> Filter</button>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th><th>Service Name</th>
+          <th>Price (R$)</th><th>Duration (min)</th>
+          <th class="text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for svc in services %}
+        <tr>
+          <td>{{ svc.id }}</td>
+          <td>{{ svc.service_name }}</td>
+          <td>{{ svc.price }}</td>
+          <td>{{ svc.duration_minutes }}</td>
+          <td class="text-center">
+            <a href="{% url 'service_update' svc.pk %}" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <a href="{% url 'service_delete' svc.pk %}" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash"></i>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-3">No services found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include 'clinic/_pagination.html' %}
+{% endblock %}

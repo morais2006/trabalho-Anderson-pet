@@ -1,0 +1,83 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Appointments — Pet Care{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2><i class="bi bi-calendar-check-fill me-2"></i>Appointments</h2>
+  <a href="{% url 'appointment_create' %}" class="btn btn-success">
+    <i class="bi bi-plus-lg me-1"></i>New Appointment
+  </a>
+</div>
+
+<!-- Filter bar -->
+<form class="card card-body mb-3 shadow-sm" method="get">
+  <div class="row g-2">
+    <div class="col-sm-3">
+      {{ filter_form.pet_name }}
+    </div>
+    <div class="col-sm-2">
+      {{ filter_form.status }}
+    </div>
+    <div class="col-sm-2">
+      {{ filter_form.date_from }}
+    </div>
+    <div class="col-sm-2">
+      {{ filter_form.date_to }}
+    </div>
+    <div class="col-sm-2">
+      <select name="order" class="form-select">
+        <option value="-appointment_date" {% if order == '-appointment_date' %}selected{% endif %}>Date newest</option>
+        <option value="appointment_date"  {% if order == 'appointment_date'  %}selected{% endif %}>Date oldest</option>
+        <option value="status"            {% if order == 'status'            %}selected{% endif %}>Status</option>
+      </select>
+    </div>
+    <div class="col-sm-1">
+      <button class="btn btn-outline-secondary w-100" type="submit"><i class="bi bi-funnel"></i></button>
+    </div>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th><th>Pet</th><th>Owner</th><th>Service</th>
+          <th>Date &amp; Time</th><th>Status</th><th class="text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for appt in appointments %}
+        <tr>
+          <td>{{ appt.id }}</td>
+          <td>{{ appt.pet.name }}</td>
+          <td>{{ appt.pet.customer.full_name }}</td>
+          <td>{{ appt.service.service_name }}</td>
+          <td>{{ appt.appointment_date|date:"d/m/Y H:i" }}</td>
+          <td>
+            {% if appt.status == 'completed' %}
+              <span class="badge bg-success">Completed</span>
+            {% elif appt.status == 'cancelled' %}
+              <span class="badge bg-danger">Cancelled</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">Scheduled</span>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            <a href="{% url 'appointment_update' appt.pk %}" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <a href="{% url 'appointment_delete' appt.pk %}" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash"></i>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-3">No appointments found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include 'clinic/_pagination.html' %}
+{% endblock %}

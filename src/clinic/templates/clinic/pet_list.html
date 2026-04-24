@@ -1,0 +1,76 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Pets — Pet Care{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2><i class="bi bi-circle me-2"></i>Pets</h2>
+  <a href="{% url 'pet_create' %}" class="btn btn-success">
+    <i class="bi bi-plus-lg me-1"></i>New Pet
+  </a>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-sm-4">
+    <input type="text" name="q" value="{{ q }}" class="form-control"
+           placeholder="Search by name, breed, or owner…" />
+  </div>
+  <div class="col-sm-3">
+    <select name="species" class="form-select">
+      <option value="">All species</option>
+      {% for sp in species_choices %}
+        <option value="{{ sp }}" {% if species == sp %}selected{% endif %}>{{ sp }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-3">
+    <select name="order" class="form-select">
+      <option value="name"    {% if order == 'name'    %}selected{% endif %}>Name A→Z</option>
+      <option value="-name"   {% if order == '-name'   %}selected{% endif %}>Name Z→A</option>
+      <option value="species" {% if order == 'species' %}selected{% endif %}>Species</option>
+      <option value="age"     {% if order == 'age'     %}selected{% endif %}>Age ↑</option>
+      <option value="-age"    {% if order == '-age'    %}selected{% endif %}>Age ↓</option>
+    </select>
+  </div>
+  <div class="col-sm-2">
+    <button class="btn btn-outline-secondary w-100" type="submit">
+      <i class="bi bi-funnel"></i> Filter
+    </button>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th><th>Name</th><th>Species</th><th>Breed</th><th>Age</th><th>Owner</th>
+          <th class="text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pet in pets %}
+        <tr>
+          <td>{{ pet.id }}</td>
+          <td>{{ pet.name }}</td>
+          <td>{{ pet.species }}</td>
+          <td>{{ pet.breed|default:"—" }}</td>
+          <td>{{ pet.age|default:"—" }}</td>
+          <td>{{ pet.customer.full_name }}</td>
+          <td class="text-center">
+            <a href="{% url 'pet_update' pet.pk %}" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <a href="{% url 'pet_delete' pet.pk %}" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash"></i>
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-3">No pets found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include 'clinic/_pagination.html' %}
+{% endblock %}

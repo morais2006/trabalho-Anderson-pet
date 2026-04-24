@@ -1,0 +1,144 @@
+{% extends 'clinic/base.html' %}
+{% block title %}Reports — JOIN Queries — Pet Care{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-table me-2"></i>Reports — JOIN Queries</h2>
+
+<!-- ─── INNER JOIN ─────────────────────────────────────────────── -->
+<div class="card shadow-sm mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span class="fw-bold text-primary">
+      <i class="bi bi-intersect me-1"></i>INNER JOIN — Appointments (full context)
+    </span>
+    <!-- Status filter -->
+    <form class="d-flex gap-2" method="get">
+      <select name="status" class="form-select form-select-sm" style="width:160px;">
+        <option value="">All statuses</option>
+        {% for val, label in status_choices %}
+          <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-sm btn-outline-primary" type="submit">Filter</button>
+    </form>
+  </div>
+
+  <!-- SQL shown for academic context -->
+  <div class="card-body">
+    <details class="mb-3">
+      <summary class="text-muted small fw-semibold" style="cursor:pointer;">
+        Show equivalent SQL (INNER JOIN)
+      </summary>
+      <pre class="bg-dark text-light p-3 rounded mt-2 small">{{ inner_join_sql }}</pre>
+    </details>
+
+    <div class="table-responsive">
+      <table class="table table-sm table-hover">
+        <thead class="table-primary">
+          <tr>
+            <th>#</th><th>Pet</th><th>Owner</th><th>Service</th>
+            <th>Price (R$)</th><th>Date &amp; Time</th><th>Status</th><th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for appt in inner_join_qs %}
+          <tr>
+            <td>{{ appt.id }}</td>
+            <td>{{ appt.pet.name }} <small class="text-muted">({{ appt.pet.species }})</small></td>
+            <td>{{ appt.pet.customer.full_name }}</td>
+            <td>{{ appt.service.service_name }}</td>
+            <td>{{ appt.service.price }}</td>
+            <td>{{ appt.appointment_date|date:"d/m/Y H:i" }}</td>
+            <td>
+              {% if appt.status == 'completed' %}
+                <span class="badge bg-success">Completed</span>
+              {% elif appt.status == 'cancelled' %}
+                <span class="badge bg-danger">Cancelled</span>
+              {% else %}
+                <span class="badge bg-warning text-dark">Scheduled</span>
+              {% endif %}
+            </td>
+            <td>{{ appt.notes|default:"—" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8" class="text-center text-muted">No records match this filter.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ─── LEFT JOIN ──────────────────────────────────────────────── -->
+<div class="card shadow-sm">
+  <div class="card-header fw-bold text-success">
+    <i class="bi bi-arrow-left-circle me-1"></i>
+    LEFT JOIN — All Customers (including those without pets or appointments)
+  </div>
+  <div class="card-body">
+    <details class="mb-3">
+      <summary class="text-muted small fw-semibold" style="cursor:pointer;">
+        Show equivalent SQL (LEFT JOIN)
+      </summary>
+      <pre class="bg-dark text-light p-3 rounded mt-2 small">{{ left_join_sql }}</pre>
+    </details>
+
+    <div class="table-responsive">
+      <table class="table table-sm table-hover">
+        <thead class="table-success">
+          <tr>
+            <th>Customer</th><th>Email</th><th>Pet Name</th>
+            <th>Species</th><th>Appointment Date</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for customer in customers_left %}
+            {% for pet in customer.pets.all %}
+              {% for appt in pet.appointments.all %}
+              <tr>
+                <td>{{ customer.full_name }}</td>
+                <td>{{ customer.email }}</td>
+                <td>{{ pet.name }}</td>
+                <td>{{ pet.species }}</td>
+                <td>{{ appt.appointment_date|date:"d/m/Y H:i" }}</td>
+                <td>
+                  {% if appt.status == 'completed' %}
+                    <span class="badge bg-success">Completed</span>
+                  {% elif appt.status == 'cancelled' %}
+                    <span class="badge bg-danger">Cancelled</span>
+                  {% else %}
+                    <span class="badge bg-warning text-dark">Scheduled</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% empty %}
+              <!-- Pet exists but no appointments -->
+              <tr class="table-light">
+                <td>{{ customer.full_name }}</td>
+                <td>{{ customer.email }}</td>
+                <td>{{ pet.name }}</td>
+                <td>{{ pet.species }}</td>
+                <td class="text-muted fst-italic">NULL — no appointments</td>
+                <td class="text-muted fst-italic">NULL</td>
+              </tr>
+              {% endfor %}
+            {% empty %}
+            <!-- Customer has no pets -->
+            <tr class="table-warning">
+              <td>{{ customer.full_name }}</td>
+              <td>{{ customer.email }}</td>
+              <td class="text-muted fst-italic">NULL — no pets</td>
+              <td class="text-muted fst-italic">NULL</td>
+              <td class="text-muted fst-italic">NULL</td>
+              <td class="text-muted fst-italic">NULL</td>
+            </tr>
+            {% endfor %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="text-muted small mt-2">
+      <span class="badge bg-warning text-dark">Yellow rows</span> = customers without any pets (would only appear in LEFT JOIN, not INNER JOIN).
+    </p>
+  </div>
+</div>
+{% endblock %}
